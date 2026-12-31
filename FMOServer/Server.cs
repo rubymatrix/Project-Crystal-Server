@@ -20,6 +20,7 @@ along with Project Crystal Server. If not, see <https://www.gnu.org/licenses/>.
 */
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
@@ -37,7 +38,7 @@ namespace Crystal.FrontMissionOnline
         private Socket ServerSocket;
         private Thread ServerLoopThread;
 
-        private readonly Dictionary<Socket, Client> Clients = new();
+        private readonly ConcurrentDictionary<Socket, Client> Clients = new();
         readonly PacketProcessor PacketProcessor;
 
         public Server(string ip, ushort port)
@@ -177,7 +178,7 @@ namespace Crystal.FrontMissionOnline
                     Program.Log.Info("Socket disconnected: " + Clients[s].GetAddress());
 
                     //Remove socket
-                    Clients.Remove(s);
+                    Clients.TryRemove(s, out _);
                 }
 
                 socketsToRemove.Clear();
@@ -198,13 +199,8 @@ namespace Crystal.FrontMissionOnline
             Socket s = serverSocket!.EndAccept(result);
             Client client = new(this, s);
 
-            if (!Clients.ContainsKey(s))
-                Clients.Add(s, client);
-            else
-            {
-                Clients.Remove(s);
-                Clients.Add(s, client);
-            }
+            Clients[s] = client;
+            Program.Log.Info($"Connected: {client}");
 
             serverSocket.BeginAccept(new AsyncCallback(AcceptCallback), serverSocket);
         }
