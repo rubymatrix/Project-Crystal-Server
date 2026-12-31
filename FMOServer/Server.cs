@@ -116,8 +116,12 @@ namespace Crystal.FrontMissionOnline
             {
                 var socketList = new List<Socket>(Clients.Keys);
 
+                // Nobody is connected, so don't spin.
                 if (socketList.Count == 0)
+                {
+                    Thread.Sleep(10);
                     continue;
+                }
 
                 Socket.Select(socketList, null, null, 1000);
                 foreach (Socket s in socketList)
