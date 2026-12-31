@@ -28,6 +28,13 @@ namespace Crystal.FrontMissionOnline
     // Builds the replies the login needs. Layouts come from the debug info in the PS2 release.
     static class Replies
     {
+        // Offsets in the character creation packet
+        private const int MAKE_NAMES = 0x4;
+        private const int MAKE_SEX = 0x26;
+        private const int MAKE_PILOT_MODEL = 0x30;
+        private const int MAKE_MILITARY_ID = 0x38;
+        public const int MAKE_CHAR_SIZE = 0x4C;
+
         // Type, port, then the address, all low byte first.
         private static void WriteAddress(Span<byte> dest, IPEndPoint endPoint)
         {

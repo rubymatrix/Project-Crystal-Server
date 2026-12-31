@@ -142,10 +142,17 @@ namespace Crystal.FrontMissionOnline
                     break;
                 // Create Character - Submit
                 case 0x13E:
-                    client.SendPacket(0x001, sessionId);
+                    if (payload.Length < Replies.MAKE_CHAR_SIZE || chara.MakeChar != null)
+                    {
+                        client.SendPacket(CMD_ERROR, sessionId, errorId: 1);
+                        break;
+                    }
+                    CharacterStore.SetMakeChar(chara, payload[..Replies.MAKE_CHAR_SIZE]);
+                    client.SendPacket(CMD_OK, sessionId);
                     break;
                 // Delete Character
                 case 0x13F:
+                    CharacterStore.SetMakeChar(chara, null);
                     client.SendPacket(0x001, sessionId);
                     break;
                 // Change Nations

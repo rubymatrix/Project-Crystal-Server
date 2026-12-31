@@ -31,9 +31,12 @@ namespace Crystal.FrontMissionOnline
     {
         public uint FmoId { get; set; }
         public string PolId { get; set; } = "";
+
+        // The character sheet as the game sent it when creating the character. Null while the slot is empty.
+        public byte[] MakeChar { get; set; }
     }
 
-    // One FMO ID per PlayOnline ID, kept in a JSON file.
+    // One character slot per PlayOnline ID, kept in a JSON file.
     static class CharacterStore
     {
         private const string PATH = "./characters.json";
@@ -69,6 +72,15 @@ namespace Crystal.FrontMissionOnline
                     Save();
                 }
                 return chara;
+            }
+        }
+
+        public static void SetMakeChar(Character chara, byte[] makeChar)
+        {
+            lock (Lock)
+            {
+                chara.MakeChar = makeChar;
+                Save();
             }
         }
     }
