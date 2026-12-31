@@ -68,6 +68,17 @@ namespace Crystal.FrontMissionOnline
             return data;
         }
 
+        // 0x19D - How the players are split between the two sides, shown when making a character.
+        public static byte[] MilitaryBalance()
+        {
+            byte[] data = new byte[0x24];
+            BinaryPrimitives.WriteInt32LittleEndian(data, 1); // Players on the first side
+            BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(0x4), 1); // Players on the second side
+            // The next two numbers, one per side, close that side to new characters when negative.
+            data[0x10] = 1; // Show the balance panel
+            return data;
+        }
+
         // 0x14A - The full character sheet, sent when a character is picked.
         public static byte[] CharacterDetail(Character chara)
         {

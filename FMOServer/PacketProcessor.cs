@@ -131,10 +131,9 @@ namespace Crystal.FrontMissionOnline
                         client.SendPacket(0x199, sessionId, data);
                         break;
                     }
-                // Create Character
+                // Create Character - Which sides can be joined
                 case 0x19C:
-                    data = File.ReadAllBytes("./19D_startCreateChara");
-                    client.SendPacket(0x19D, sessionId, data);
+                    client.SendPacket(0x19D, sessionId, Replies.MilitaryBalance());
                     break;
                 // Create Character - Confirm Name
                 case 0x177:
