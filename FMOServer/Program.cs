@@ -38,7 +38,7 @@ namespace Crystal.FrontMissionOnline
 
         static void Main(string[] args)
         {
-            // Packet files sit next to the program.
+            // Packet, config and character files sit next to the program.
             Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
             using (var nlogStream = typeof(Program).Assembly.GetManifestResourceStream("Crystal.FrontMissionOnline.NLog.config"))
@@ -54,10 +54,18 @@ namespace Crystal.FrontMissionOnline
 
             System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
-            // Usage: FMOServer [port]
+            // Usage: FMOServer [port] [--config <file>]
             ushort serverPort = Server.LOGIN_PORT;
-            if (args.Length > 0)
-                serverPort = ushort.Parse(args[0]);
+            string cfgPath = "./fmoserver.cfg";
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i].Equals("--config") && i + 1 < args.Length)
+                    cfgPath = args[++i];
+                else
+                    serverPort = ushort.Parse(args[i]);
+            }
+
+            Database.LoadConfig(cfgPath);
 
             Server server = new Server("0.0.0.0", serverPort);
             server.StartServer();

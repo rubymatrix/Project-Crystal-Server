@@ -21,12 +21,33 @@ along with Project Crystal Server. If not, see <https://www.gnu.org/licenses/>.
 
 using MySqlConnector;
 using System;
+using System.Xml;
 
 namespace Crystal.FrontMissionOnline
 {
     class Database
     {
-        private const string ConnectionString = "Server=127.0.0.1; Port=3306; Database=playonline; UID=root; Password=";
+        private static string ConnectionString = "";
+
+        // Reads the <database> element, which has the same format as the POLAuth and POLProfile configs.
+        public static void LoadConfig(string path)
+        {
+            XmlDocument doc = new();
+            doc.Load(path);
+
+            XmlAttributeCollection db = doc.DocumentElement?.SelectSingleNode("database")?.Attributes;
+            if (db == null)
+                throw new ApplicationException($"No <database> element in {path}");
+
+            ConnectionString = new MySqlConnectionStringBuilder()
+            {
+                Server = db["host"]?.InnerText ?? "127.0.0.1",
+                Port = uint.Parse(db["port"]?.InnerText ?? "3306"),
+                Database = db["database"]?.InnerText ?? "playonline",
+                UserID = db["username"]?.InnerText ?? "",
+                Password = db["password"]?.InnerText ?? "",
+            }.ConnectionString;
+        }
 
         // Finds the PlayOnline login that made this auth code, and the random value it shares with the game.
         public static bool GetPlayonlineSession(byte[] authHash, out string outPolId, out byte[] outRandomValue)
