@@ -21,6 +21,7 @@ along with Project Crystal Server. If not, see <https://www.gnu.org/licenses/>.
 
 using System;
 using System.Buffers.Binary;
+using System.IO;
 using System.Net;
 
 namespace Crystal.FrontMissionOnline
@@ -93,6 +94,14 @@ namespace Crystal.FrontMissionOnline
             detail[0x2B] = 1; // Current setup
             detail[0x2D] = make[MAKE_MILITARY_ID];
             make.Slice(MAKE_PILOT_MODEL, 8).CopyTo(detail[0x34..]);
+            return data;
+        }
+
+        // 0x166 - All wanzer setups. The saved copy is shorter than what the game reads.
+        public static byte[] AllSetup()
+        {
+            byte[] data = File.ReadAllBytes("./packets/all_setup");
+            Array.Resize(ref data, 0x1148);
             return data;
         }
     }

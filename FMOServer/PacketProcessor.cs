@@ -179,8 +179,7 @@ namespace Crystal.FrontMissionOnline
                     client.SendPacket(0x133, sessionId, data);
                     break;
                 case 0x165: // All Setup
-                    data = File.ReadAllBytes("./packets/all_setup");
-                    client.SendPacket(0x166, sessionId, data);
+                    client.SendPacket(0x166, sessionId, Replies.AllSetup());
                     break;
                 case 0x150: // Login Area
                     data = File.ReadAllBytes("./packets/login_area");
