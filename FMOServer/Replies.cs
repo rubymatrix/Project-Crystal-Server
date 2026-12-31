@@ -28,6 +28,8 @@ namespace Crystal.FrontMissionOnline
     // Builds the replies the login needs. Layouts come from the debug info in the PS2 release.
     static class Replies
     {
+        private const int NAME_SIZE = 17;
+
         // Offsets in the character creation packet
         private const int MAKE_NAMES = 0x4;
         private const int MAKE_SEX = 0x26;
@@ -52,6 +54,34 @@ namespace Crystal.FrontMissionOnline
             BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(0xC), fmoId);
             WriteAddress(data.AsSpan(0x14), lobby);
             WriteAddress(data.AsSpan(0x28), lobby);
+            return data;
+        }
+
+        // 0x12F - The character slots. A slot with no name is free for a new character.
+        public static byte[] CharacterList(Character chara)
+        {
+            byte[] data = new byte[0x504];
+            BinaryPrimitives.WriteInt32LittleEndian(data, 1);
+            Span<byte> slot = data.AsSpan(4, 0x28);
+            BinaryPrimitives.WriteUInt32LittleEndian(slot, chara.FmoId);
+            chara.MakeChar?.AsSpan(MAKE_NAMES, NAME_SIZE * 2).CopyTo(slot[4..]);
+            return data;
+        }
+
+        // 0x14A - The full character sheet, sent when a character is picked.
+        public static byte[] CharacterDetail(Character chara)
+        {
+            byte[] data = new byte[0x7F0];
+            if (chara.MakeChar == null)
+                return data;
+
+            ReadOnlySpan<byte> make = chara.MakeChar;
+            Span<byte> detail = data.AsSpan(0x8);
+            make.Slice(MAKE_NAMES, NAME_SIZE * 2).CopyTo(detail[0x4..]);
+            make.Slice(MAKE_SEX, 4).CopyTo(detail[0x26..]); // Sex, world, country, character type
+            detail[0x2B] = 1; // Current setup
+            detail[0x2D] = make[MAKE_MILITARY_ID];
+            make.Slice(MAKE_PILOT_MODEL, 8).CopyTo(detail[0x34..]);
             return data;
         }
     }

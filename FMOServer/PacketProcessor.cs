@@ -165,12 +165,11 @@ namespace Crystal.FrontMissionOnline
                     break;
                 // Get Character Data
                 case 0x12E:
-                    data = File.ReadAllBytes("./12F_charaData");
-                    client.SendPacket(0x12F, sessionId, data);
+                    client.SendPacket(0x12F, sessionId, Replies.CharacterList(chara));
                     break;
+                // Select Character
                 case 0x130:
-                    data = File.ReadAllBytes("./packets/test");
-                    client.SendPacket(0x14a, sessionId, data);
+                    client.SendPacket(0x14A, sessionId, Replies.CharacterDetail(chara));
                     break;
                 case 0x154: // Query Groups
                     data = File.ReadAllBytes("./packets/query_groups");
