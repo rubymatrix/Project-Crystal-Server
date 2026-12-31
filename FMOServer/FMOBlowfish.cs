@@ -333,7 +333,7 @@ namespace Crystal.Common
 
         public void Decipher(byte[] data, int offset, int length)
         {
-            if ((length - offset) % 8 != 0)
+            if (length % 8 != 0)
                 throw new ArgumentException("Needs to be a multiple of 8");
 
             for (int i = offset; i < offset + length; i += 8)
@@ -352,27 +352,13 @@ namespace Crystal.Common
             }
         }
 
+        // The game changed Blowfish's mixing step: only the lowest bit of two of the four tables is used.
         private UInt32 F(UInt32 x)
         {
-	        UInt16 a;
-	        UInt16 b;
-	        UInt16 c;
-	        UInt16 d;
-	        UInt32 y;
-
-	        d = (UInt16)(x & 0x00FF);
-	        x >>= 8;
-	        c = (UInt16)(x & 0x00FF);
-	        x >>= 8;
-	        b = (UInt16)(x & 0x00FF);
-	        x >>= 8;
-	        a = (UInt16)(x & 0x00FF);
-	        //y = ((S[0][a] + S[1][b]) ^ S[2][c]) + S[3][d];
-	        y = S[0,a] + S[1,b];
-	        y = y ^ S[2,c];
-	        y = y + S[3,d];
-
-	        return y;
+            return S[0, x & 0xFF]
+                + ((S[1, (x >> 8) & 0xFF] & 1) ^ 0x20)
+                + S[2, (x >> 16) & 0xFF]
+                + ((S[3, x >> 24] & 1) ^ 0x20);
         }
 
         public void BlowfishEncipher(ref UInt32 xl, ref UInt32 xr)
@@ -461,9 +447,6 @@ namespace Crystal.Common
 
 	        for (i = 0; i < N + 2; i += 2)
             {
-                datal = 0x00000000;
-                datar = 0x00000000;
-
                 BlowfishEncipher(ref datal, ref datar);
 
 		        P[i] = datal;
@@ -474,8 +457,6 @@ namespace Crystal.Common
             {
                 for (j = 0; j < 256; j += 2)
                 {
-                    datal = 0x00000000;
-                    datar = 0x00000000;
                     BlowfishEncipher(ref datal, ref datar);
 			        S[i,j] = datal;
 			        S[i,j + 1] = datar;
