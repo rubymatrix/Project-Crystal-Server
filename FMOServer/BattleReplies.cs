@@ -31,6 +31,7 @@ namespace Crystal.FrontMissionOnline
     {
         public const uint DEFAULT_MAP = 26; // Fairly flat, with ground everywhere
         public const uint POP_PLAYER = 0;
+        public const uint POP_NPC = 1;
         public const uint POP_READY = 3;
 
         // How far the battle area reaches from the middle of the map, where the player starts. This is the
@@ -42,6 +43,7 @@ namespace Crystal.FrontMissionOnline
         private const uint WANZER_MOTIONS = 0xEE7D; // The set the hangar loads
         private const byte OCU = 1;
         private const byte USN = 2;
+        private const ushort LINE_COLOR = 0x65;
 
         // Offsets in the battle request
         private const int REQUEST_LOGIN_INFO = 0x34;
@@ -51,6 +53,7 @@ namespace Crystal.FrontMissionOnline
         // Offsets in a spawn
         private const int POP_SETUP = 0x58;
         private const int POP_ITEMS = POP_SETUP + 0x34;
+        private const int POP_NPC_ARMOUR = POP_ITEMS + 0x99;
         private const int POP_BATTLE_LOOK = POP_SETUP + 0x160;
 
         // Offsets in the character creation packet
@@ -138,6 +141,22 @@ namespace Crystal.FrontMissionOnline
             WriteWanzer(data, make[MAKE_COUNTRY], make[MAKE_WANZER_TYPE],
                 BinaryPrimitives.ReadUInt16LittleEndian(make[MAKE_PAINT..]),
                 BinaryPrimitives.ReadUInt16LittleEndian(make[MAKE_LINE_COLOR..]));
+            return data;
+        }
+
+        // Battle 0x007 - An enemy on the other side. The player's game runs it.
+        public static byte[] EnemyPop(Character chara, uint unitId, float x, float z)
+        {
+            byte[] data = new byte[0x1C8];
+            WriteUnit(data, POP_NPC, unitId, chara.FmoId, x, z, MathF.PI);
+
+            byte country = chara.MakeChar?[MAKE_COUNTRY] == USN ? OCU : USN;
+            Span<byte> setup = data.AsSpan(POP_SETUP);
+            Encoding.ASCII.GetBytes("Test").CopyTo(setup);
+            Encoding.ASCII.GetBytes("Enemy").CopyTo(setup[0x11..]);
+            setup[0x24] = country;
+            WriteWanzer(data, country, 1, (ushort)(country == OCU ? 113 : 106), LINE_COLOR);
+            data[POP_NPC_ARMOUR] = 10; // Tenths of full armour, so 0 would spawn it with none
             return data;
         }
 
