@@ -217,7 +217,7 @@ namespace Crystal.FrontMissionOnline
             // Return all the details
             outCommandId = header.CommandId;
             outSessionId = header.SessionId;
-            outData = pktSpan.Slice(offset + PacketHeader.SIZE, header.Size - PacketHeader.SIZE).ToArray();
+            outData = pktSpan.Slice(PacketHeader.SIZE, header.Size - PacketHeader.SIZE).ToArray();
             return header.Size;
         }
 
