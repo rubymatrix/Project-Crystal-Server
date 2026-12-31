@@ -125,6 +125,9 @@ namespace Crystal.FrontMissionOnline
             return data;
         }
 
+        // Lobby map 0x007 - Puts a test NPC next to where players arrive.
+        public static byte[] TestNpcPop() => File.ReadAllBytes("./packets/cmd_pop_npc");
+
         // Floor of lobby map 101, the one login_area picks.
         private const float LOBBY_FLOOR_HEIGHT = 3f;
 

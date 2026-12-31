@@ -46,6 +46,7 @@ namespace Crystal.FrontMissionOnline.Network.UdpNet
                     Program.Log.Info($"{Character.PolId} entered the lobby map.");
                     Queue(CMD_LOGIN_OK, Replies.LobbyLoginOk());
                     Queue(CMD_POP, Replies.PlayerPop(Character));
+                    Queue(CMD_POP, Replies.TestNpcPop());
                     break;
                 case CMD_LOGOUT:
                 case CMD_GAME_END:
