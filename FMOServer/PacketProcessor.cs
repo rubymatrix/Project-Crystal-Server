@@ -189,16 +189,13 @@ namespace Crystal.FrontMissionOnline
                     data = File.ReadAllBytes("./packets/login_area");
                     client.SendPacket(0x153, sessionId, data);
                     break;
-                case 0x16E: // Get Areas
-                    data = File.ReadAllBytes("./packets/16f_lobbylist");
-                    client.SendPacket(0x16f, sessionId, data);
-                    break;
-                case 0x182: // Get PlayTime
-                    data = File.ReadAllBytes("./packets/time");
-                    client.SendPacket(0x183, sessionId, data);
-                    break;
                 case 0x152: // Logout?
                     client.SendPacket(0x001, sessionId);
+                    break;
+                case 0x65: // Client version, needs no answer
+                    break;
+                default:
+                    Program.Log.Info($"No answer is written for 0x{commandId:X} yet.");
                     break;
             }
 
