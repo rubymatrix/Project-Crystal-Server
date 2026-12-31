@@ -53,14 +53,6 @@ namespace Crystal.FrontMissionOnline
 
             Server server = new Server("0.0.0.0", serverPort);
             server.StartServer();
-            MapServer mapServer = null;
-
-            if (args.Length == 2 && args[1].Equals("M"))
-            {
-                mapServer = new("0.0.0.0", 0x1338);
-                mapServer.StartServer();
-            }
-
 
             while (true)
             {
@@ -71,10 +63,6 @@ namespace Crystal.FrontMissionOnline
                     if (ushort.TryParse(cArgs[2], NumberStyles.HexNumber, CultureInfo.CurrentCulture, out ushort cmdId) 
                         && uint.TryParse(cArgs[3], NumberStyles.HexNumber, CultureInfo.CurrentCulture, out uint sessionId))
                         server.DebugSendToAll(cmdId, sessionId, $"./{cArgs[1]}");
-                }
-                else if (command.StartsWith("test"))
-                {
-                    mapServer.SendNpc();
                 }
                 else if (command.Equals("clear"))
                     Console.Clear();
