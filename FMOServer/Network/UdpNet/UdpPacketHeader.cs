@@ -32,8 +32,8 @@ namespace Crystal.FrontMissionOnline.Network.UdpNet
         public ushort Size;
         public ushort Unknown;
         public byte Reserved;
-        public byte UdpSysID;
-        public byte MapType;
+        public byte ToChannel;
+        public byte FromChannel;
         public byte FragmentationRelated;
         private fixed byte MD5Buff[0x10];
         public ushort EndSeq;
