@@ -22,6 +22,7 @@ along with Project Crystal Server. If not, see <https://www.gnu.org/licenses/>.
 using Crystal.Common;
 using System;
 using System.IO;
+using System.Net;
 using System.Runtime.InteropServices;
 
 namespace Crystal.FrontMissionOnline
@@ -182,12 +183,10 @@ namespace Crystal.FrontMissionOnline
                     client.SendPacket(0x166, sessionId, Replies.AllSetup());
                     break;
                 case 0x150: // Login Area
-                    data = File.ReadAllBytes("./packets/login_area");
-                    client.SendPacket(0x153, sessionId, data);
+                    SendToLobbyMap(client, sessionId, chara);
                     break;
                 case 0x16D: // Change Area
-                    data = File.ReadAllBytes("./packets/login_area");
-                    client.SendPacket(0x153, sessionId, data);
+                    SendToLobbyMap(client, sessionId, chara);
                     break;
                 case 0x152: // Logout?
                     client.SendPacket(0x001, sessionId);
@@ -200,6 +199,13 @@ namespace Crystal.FrontMissionOnline
             }
 
             return 1;
+        }
+
+        private static void SendToLobbyMap(Client client, uint sessionId, Character chara)
+        {
+            IPEndPoint mapServer = new(client.LocalEndPoint.Address, MapServer.PORT);
+            MapServer.Expect(chara, mapServer);
+            client.SendPacket(0x153, sessionId, Replies.LoginArea(mapServer));
         }
     }
 }

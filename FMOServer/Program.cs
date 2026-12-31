@@ -69,6 +69,7 @@ namespace Crystal.FrontMissionOnline
 
             Server server = new Server("0.0.0.0", serverPort);
             server.StartServer();
+            MapServer.Start();
 
             while (true)
             {

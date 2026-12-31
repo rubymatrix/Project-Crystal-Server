@@ -104,5 +104,56 @@ namespace Crystal.FrontMissionOnline
             Array.Resize(ref data, 0x1148);
             return data;
         }
+
+        // 0x153 - Sends the game to a lobby map.
+        public static byte[] LoginArea(IPEndPoint mapServer)
+        {
+            byte[] data = File.ReadAllBytes("./packets/login_area");
+
+            // The game wants this port and address high byte first, unlike the ones in 0x322.
+            BinaryPrimitives.WriteInt16LittleEndian(data, 1);
+            BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(2), (ushort)mapServer.Port);
+            mapServer.Address.MapToIPv4().GetAddressBytes().CopyTo(data, 4);
+            return data;
+        }
+
+        // Lobby map 0x002 - Lets the player in and sets the clock.
+        public static byte[] LobbyLoginOk()
+        {
+            byte[] data = new byte[0xC];
+            BinaryPrimitives.WriteUInt32LittleEndian(data, (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            return data;
+        }
+
+        // Floor of lobby map 101, the one login_area picks.
+        private const float LOBBY_FLOOR_HEIGHT = 3f;
+
+        // Lobby map 0x007 - Puts a player's pilot on the map.
+        public static byte[] PlayerPop(Character chara)
+        {
+            byte[] data = new byte[0x1C8];
+            BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(0x4), chara.FmoId);
+            BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(0x2C), chara.FmoId); // Controlled by the player
+            // Open floor beside the middle of the map. The game does not drop pilots to the ground, so the height must be right.
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x1C), 8f);
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x20), LOBBY_FLOOR_HEIGHT);
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x24), 0f);
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x38), 1.8f); // Height
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x3C), 60f); // Weight
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x40), 0.3f); // How wide the pilot is
+            BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(0x44), 2f); // Name above the head
+            BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(0x48), 0x1); // Show the name
+
+            if (chara.MakeChar == null)
+                return data;
+
+            ReadOnlySpan<byte> make = chara.MakeChar;
+            Span<byte> setup = data.AsSpan(0x58);
+            make.Slice(MAKE_NAMES, NAME_SIZE * 2).CopyTo(setup);
+            make.Slice(MAKE_SEX, 4).CopyTo(setup[0x22..]); // Sex, world, country, character type
+            setup[0x31] = 4; // A pilot on foot
+            make.Slice(MAKE_PILOT_MODEL, 8).CopyTo(setup[0x130..]);
+            return data;
+        }
     }
 }
