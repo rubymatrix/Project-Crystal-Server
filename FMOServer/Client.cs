@@ -66,12 +66,7 @@ namespace Crystal.FrontMissionOnline
 
             Disconnected = true;
 
-            //Close if need be
-            if (Socket.Available != 0)
-            {
-                Socket.Shutdown(SocketShutdown.Both);
-                Socket.Disconnect(false);
-            }
+            Socket.Close();
         }
 
         public string GetIp() => IpAddress;
