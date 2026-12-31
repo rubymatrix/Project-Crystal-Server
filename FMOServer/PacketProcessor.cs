@@ -47,6 +47,15 @@ namespace Crystal.FrontMissionOnline
                 Program.Log.Debug($"\nGot TCP Pkt - CommandId: 0x{commandId:X2} - sessionId: 0x{sessionId:X4}. \n--- Packet Data ---\n{Utils.ByteArrayToHex(payload)}");
             byte[] data;
 
+            // Only the version check and the two login steps are allowed before the character is known.
+            Character chara = client.Character;
+            if (chara == null && commandId != 0x65 && commandId != 0x321 && commandId != 0x15B)
+            {
+                Program.Log.Info($"{client} sent 0x{commandId:X} before logging in.");
+                client.SendPacket(CMD_ERROR, sessionId, errorId: 1);
+                return 1;
+            }
+
             switch (commandId)
             {
                 // POL Authentication Code
