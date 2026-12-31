@@ -28,7 +28,9 @@ namespace Crystal.FrontMissionOnline
 {
     class PacketProcessor
     {
-        private static uint SessionIdCounter = 1;
+        private const ushort CMD_OK = 0x001;
+        private const ushort CMD_ERROR = 0x002;
+
         private readonly Server Server;
 
         public PacketProcessor(Server server)
@@ -46,33 +48,44 @@ namespace Crystal.FrontMissionOnline
             {
                 // POL Authentication Code
                 case 0x321:
-                    { 
-                    if (Server.ServerPort == 61300)
                     {
-                        SqCrypto.DecryptAuthPassword(payload, out byte[] authHash, out uint ip, out ushort port);
-                        byte[] encryptionKey = Database.GetPlayonlineRandomValue(authHash);
-                        uint newId = SessionIdCounter++;
-                        Database.CreateGameSession(newId, encryptionKey);
+                        if (Server.ServerPort != Server.LOGIN_PORT)
+                            break;
 
-                        Program.Log.Info($"Set encryption key to: {BitConverter.ToString(encryptionKey).Replace("-", "")}");
+                        if (payload.Length < 0x34 || !SqCrypto.DecryptAuthPassword(payload, out byte[] authHash, out _, out _))
+                        {
+                            Program.Log.Info($"{client} sent an auth code that could not be read.");
+                            client.SendPacket(CMD_ERROR, sessionId, errorId: 1);
+                            break;
+                        }
 
-                        data = File.ReadAllBytes("./322_61300");
-                        MemoryMarshal.Write(data.AsSpan()[0xC..], in newId);
-                        client.SendPacket(0x322, sessionId, data);
+                        if (!Database.GetPlayonlineSession(authHash, out string polId, out byte[] randomValue))
+                        {
+                            Program.Log.Info($"{client} has no matching PlayOnline session.");
+                            client.SendPacket(CMD_ERROR, sessionId, errorId: 1);
+                            break;
+                        }
+
+                        uint fmoId = CharacterStore.GetOrCreate(polId).FmoId;
+                        GameSession session = GameSessions.Create(fmoId, polId, randomValue);
+                        Program.Log.Info($"{client} logged in as {polId}, FMO ID 0x{fmoId:X}.");
+
+                        client.SendPacket(0x322, sessionId, Replies.LobbyInfo(fmoId, session.LoginSessionId, client.LocalEndPoint));
+                        break;
                     }
-                    break;
-                    }
-                //
+                // Second connection, using the FMO ID from the login reply. Everything after this is encrypted.
                 case 0x15B:
                     {
-                        uint gameId = BitConverter.ToUInt32(payload, 0);
-                        if (Database.GetGameSession(gameId, out byte[] encryptionKey))
+                        if (payload.Length >= 4
+                            && GameSessions.TryGet(BitConverter.ToUInt32(payload, 0), out GameSession session)
+                            && session != null)
                         {
-                            client.StartEncryption(encryptionKey);
-                            client.SendPacket(0x001, sessionId, isEncrypted: false);
+                            client.Character = CharacterStore.GetOrCreate(session.PolId);
+                            client.SendPacket(CMD_OK, sessionId, isEncrypted: false);
+                            client.StartEncryption(session.EncryptionKey);
                         }
                         else
-                            client.SendPacket(0x000, sessionId, null);
+                            client.SendPacket(CMD_ERROR, sessionId, errorId: 1);
                         break;
                     }
                 // Set server time

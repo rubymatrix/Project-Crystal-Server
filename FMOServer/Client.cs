@@ -42,6 +42,12 @@ namespace Crystal.FrontMissionOnline
         private string IpAddress;
         private int Port;
 
+        // Set once the player has logged in
+        public Character Character;
+
+        // The address this player reached us on, so replies point back to the same place
+        public readonly IPEndPoint LocalEndPoint;
+
         // Traffic Buffer
         private byte[] ReceiveBuffer = new byte [0xFFFF];
         private int ReceiveLength = 0;
@@ -55,6 +61,7 @@ namespace Crystal.FrontMissionOnline
             var endpoint = Socket.RemoteEndPoint as IPEndPoint;
             IpAddress = endpoint.Address.ToString();
             Port = endpoint.Port;
+            LocalEndPoint = (IPEndPoint)Socket.LocalEndPoint;
         }
 
         public string GetAddress() => $"{IpAddress}:{Port}";
