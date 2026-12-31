@@ -41,6 +41,9 @@ namespace Crystal.FrontMissionOnline.Network.UdpNet
         private ushort FirstUnconfirmed;
         private ushort? NextFromGame;
 
+        // Set once the player has left, so a battle is not ended twice.
+        public bool HasLeft { get; protected set; }
+
         protected UdpSession(Character character, IPEndPoint mapServer, string keySuffix)
         {
             Character = character;

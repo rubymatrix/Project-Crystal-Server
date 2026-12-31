@@ -70,6 +70,8 @@ namespace Crystal.FrontMissionOnline
             Server server = new Server("0.0.0.0", serverPort);
             server.StartServer();
             MapServer.Start();
+            BattleServer.Start();
+            Log.Info("Type \"battle\" or \"battle <map>\" to call players in the lobby into a battle, \"endbattle\" to bring them back.");
 
             while (true)
             {
@@ -89,6 +91,16 @@ namespace Crystal.FrontMissionOnline
                         && uint.TryParse(cArgs[3], NumberStyles.HexNumber, CultureInfo.CurrentCulture, out uint sessionId))
                         server.DebugSendToAll(cmdId, sessionId, $"./{cArgs[1]}");
                 }
+                else if (cArgs[0] == "battle")
+                {
+                    uint mapNo = BattleReplies.DEFAULT_MAP;
+                    if (cArgs.Length > 1 && !uint.TryParse(cArgs[1], out mapNo))
+                        Log.Info($"\"{cArgs[1]}\" is not a map number.");
+                    else
+                        Log.Info($"Called {server.StartBattles(mapNo)} player(s) into a battle on map {mapNo}.");
+                }
+                else if (cArgs[0] == "endbattle")
+                    Log.Info($"Ended {server.EndBattles()} battle(s).");
                 else if (command.Equals("clear"))
                     Console.Clear();
 

@@ -32,6 +32,9 @@ namespace Crystal.FrontMissionOnline
         private const ushort CMD_OK = 0x001;
         private const ushort CMD_ERROR = 0x002;
 
+        // The session ID the game listens on for messages it did not ask for.
+        private const uint SERVER_PUSH = 0x7FFFFFFE;
+
         private readonly Server Server;
 
         public PacketProcessor(Server server)
@@ -191,6 +194,12 @@ namespace Crystal.FrontMissionOnline
                 case 0x152: // Logout?
                     client.SendPacket(0x001, sessionId);
                     break;
+                case 0x14D: // Ready to go to the battle it was called to
+                    client.SendPacket(CMD_OK, sessionId);
+                    break;
+                case 0x13D: // Leave the battle map. The game asks for the lobby map next.
+                    client.SendPacket(CMD_OK, sessionId);
+                    break;
                 case 0x65: // Client version, needs no answer
                     break;
                 default:
@@ -199,6 +208,14 @@ namespace Crystal.FrontMissionOnline
             }
 
             return 1;
+        }
+
+        // Calls a player who is standing in the lobby into a battle. The game leaves a few seconds later.
+        public static void SendToBattle(Client client, Character chara, uint mapNo)
+        {
+            IPEndPoint battleServer = new(client.LocalEndPoint.Address, BattleServer.PORT);
+            BattleServer.Expect(chara, battleServer, mapNo);
+            client.SendPacket(0x14E, SERVER_PUSH, BattleReplies.BattleRequest(chara, battleServer, mapNo));
         }
 
         private static void SendToLobbyMap(Client client, uint sessionId, Character chara)

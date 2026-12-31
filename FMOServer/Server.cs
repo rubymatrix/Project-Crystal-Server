@@ -88,6 +88,31 @@ namespace Crystal.FrontMissionOnline
             }
         }
 
+        // Calls everyone who is logged in with a character into a battle, each on their own.
+        public int StartBattles(uint mapNo)
+        {
+            int count = 0;
+            foreach (Client c in Clients.Values)
+            {
+                if (c.Character?.MakeChar == null)
+                    continue;
+                PacketProcessor.SendToBattle(c, c.Character, mapNo);
+                count++;
+            }
+            return count;
+        }
+
+        public int EndBattles()
+        {
+            int count = 0;
+            foreach (Client c in Clients.Values)
+            {
+                if (c.Character != null && BattleServer.End(c.Character.FmoId))
+                    count++;
+            }
+            return count;
+        }
+
         public void Test()
         {
             foreach (Client c in Clients.Values)

@@ -46,6 +46,8 @@ namespace Crystal.FrontMissionOnline
         // Starts the player's session over.
         public void Expect(uint fmoId, UdpSession session) => Sessions[fmoId] = session;
 
+        public UdpSession Find(uint fmoId) => Sessions.TryGetValue(fmoId, out UdpSession session) ? session : null;
+
         public void Start()
         {
             Socket socket = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
