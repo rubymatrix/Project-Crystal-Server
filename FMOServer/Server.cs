@@ -30,6 +30,7 @@ namespace Crystal.FrontMissionOnline
 {
     class Server
     {
+        public const ushort LOGIN_PORT = 61300;
         private const int BACKLOG = 100;
 
         public readonly string ServerIp;

@@ -54,8 +54,9 @@ namespace Crystal.FrontMissionOnline
 
             System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
-            ushort serverPort = 61300;
-            if (args.Length <= 2)
+            // Usage: FMOServer [port]
+            ushort serverPort = Server.LOGIN_PORT;
+            if (args.Length > 0)
                 serverPort = ushort.Parse(args[0]);
 
             Server server = new Server("0.0.0.0", serverPort);
@@ -64,8 +65,16 @@ namespace Crystal.FrontMissionOnline
             while (true)
             {
                 string command = Console.ReadLine();
-                string[] cArgs = command!.Split(" ");
-                if (command.StartsWith("send") && cArgs.Length >= 3)
+
+                // No console to read from, so just stay running.
+                if (command == null)
+                {
+                    Thread.Sleep(Timeout.Infinite);
+                    continue;
+                }
+
+                string[] cArgs = command.Split(" ");
+                if (command.StartsWith("send") && cArgs.Length >= 4)
                 {
                     if (ushort.TryParse(cArgs[2], NumberStyles.HexNumber, CultureInfo.CurrentCulture, out ushort cmdId) 
                         && uint.TryParse(cArgs[3], NumberStyles.HexNumber, CultureInfo.CurrentCulture, out uint sessionId))
