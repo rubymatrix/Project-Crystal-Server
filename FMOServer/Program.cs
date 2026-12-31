@@ -38,6 +38,10 @@ namespace Crystal.FrontMissionOnline
 
         static void Main(string[] args)
         {
+            using (var nlogStream = typeof(Program).Assembly.GetManifestResourceStream("Crystal.FrontMissionOnline.NLog.config"))
+            using (var nlogReader = new StreamReader(nlogStream))
+                LogManager.Configuration = new NLog.Config.XmlLoggingConfiguration(nlogReader, null);
+
             Console.ForegroundColor = ConsoleColor.Cyan;
             Log.Info("======================================");
             Log.Info("Front Mission Online Server");
