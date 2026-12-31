@@ -153,6 +153,11 @@ namespace Crystal.FrontMissionOnline
                     {
                         socketsToRemove.Add(s);
                     }
+                    catch (Exception e)
+                    {
+                        Program.Log.Error($"Dropping {Clients[s]}: {e}");
+                        socketsToRemove.Add(s);
+                    }
                 }
 
                 //Clean up all removed sockets

@@ -185,6 +185,9 @@ namespace Crystal.FrontMissionOnline
             ushort packetSize = MemoryMarshal.Read<ushort>(pktSpan);
             ushort flags = MemoryMarshal.Read<ushort>(pktSpan[2..]);
 
+            if (packetSize < PacketHeader.SIZE)
+                throw new InvalidDataException($"Bad packet size {packetSize}");
+
             if (maxLength - offset < packetSize)
                 return 0;
 
