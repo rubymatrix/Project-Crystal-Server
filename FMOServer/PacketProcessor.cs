@@ -40,7 +40,10 @@ namespace Crystal.FrontMissionOnline
 
         public int ProcessPacket(Client client, ushort commandId, uint sessionId, byte[] payload)
         {
-            if (commandId != 0x198)
+            // The login packet holds the player's auth code, so keep its contents out of the log.
+            if (commandId == 0x321)
+                Program.Log.Info($"{client} sent a login request.");
+            else if (commandId != 0x198)
                 Program.Log.Debug($"\nGot TCP Pkt - CommandId: 0x{commandId:X2} - sessionId: 0x{sessionId:X4}. \n--- Packet Data ---\n{Utils.ByteArrayToHex(payload)}");
             byte[] data;
 
